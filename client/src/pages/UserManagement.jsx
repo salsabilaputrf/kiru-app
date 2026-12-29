@@ -163,7 +163,7 @@ export default function UserManagement() {
                                                         {user.role}
                                                     </Tag>
                                                     <span className={`text-[10px] font-black uppercase tracking-widest flex items-center gap-1 ${user.status === 'Active' ? 'text-green-500' : 'text-gray-400'}`}>
-                                                        <span className={`w-1.5 h-1.5 rounded-full ${user.status === 'Active' ? 'bg-green-500' : 'bg-gray-400'}`} />
+                                                        <span className={`w-1.5 h-1.5 rounded-full ${user.status === 'active' ? 'bg-green-500' : 'bg-gray-400'}`} />
                                                         {user.status}
                                                     </span>
                                                 </div>

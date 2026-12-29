@@ -104,8 +104,7 @@ export default function PointOfSale() {
             setLastTransaction(result);
             setReceiptOpen(true);
         } catch (err) {
-            console.log(err.response.data)
-            message.error(err?.response?.data?.message || 'Transaksi gagal, coba lagi');
+            message.error(err?.response?.data?.message || err?.message || 'Transaksi gagal, coba lagi');
         }
     };
 

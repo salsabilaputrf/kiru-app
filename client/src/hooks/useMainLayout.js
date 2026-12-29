@@ -54,7 +54,7 @@ export const useMainLayout = () => {
             authService.logout();
             message.success('Berhasil keluar');
             setTimeout(() => {
-                window.location.href = '/kiru-app/login';
+                window.location.href = `${import.meta.env.BASE_URL}login`;
             }, 500);
         });
     };

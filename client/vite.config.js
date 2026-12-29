@@ -1,9 +1,10 @@
-import { defineConfig } from 'vite'
+import process from 'node:process'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import path from 'path'
+import { fileURLToPath, URL } from 'node:url'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
     plugins: [
         react(),
         tailwindcss()
@@ -11,8 +12,8 @@ export default defineConfig({
     resolve: {
         alias: {
         // Baris ini memberi tahu Vite bahwa @ = folder src
-        "@": path.resolve(__dirname, "./src"),
+        "@": fileURLToPath(new URL('./src', import.meta.url)),
         },
     },
-    base: '/kiru-app/',
-})
+    base: loadEnv(mode, process.cwd(), '').VITE_BASE_PATH || '/',
+}))

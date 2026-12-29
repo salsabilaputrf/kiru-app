@@ -51,7 +51,7 @@ export default function InventoryStock() {
 
     const { userData } = useProfile();
     const isOwner      = userData?.role === 'owner';
-    const userBranch = !isOwner? { id: userData?.branchId, name: userData?.branch }: null;
+    const userBranch = !isOwner? { id: userData?.branch_id, name: userData?.branch }: null;
 
     return (
         <MainLayout title="Inventory & Stok">

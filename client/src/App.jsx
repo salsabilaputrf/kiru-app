@@ -36,7 +36,7 @@ export default function App() {
 					}
 				}}
 			>
-				<Router basename="/kiru-app">
+				<Router basename={import.meta.env.BASE_URL}>
 					<main className="antialiased">
 						<Routes>
 							<Route 

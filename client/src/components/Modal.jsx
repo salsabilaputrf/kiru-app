@@ -453,8 +453,7 @@ export function ModalAddStock({
     useEffect(() => {
         if (isVisible) {
             if (!isOwner ) {
-                const foundBranch = branches.find(b => b.branch_name?.toLowerCase() === userBranch.branch?.toLowerCase());
-                form.setFieldsValue({ branchId: foundBranch.id });
+                form.setFieldsValue({ branchId: userBranch?.id });
             }
         } else {
             form.resetFields();

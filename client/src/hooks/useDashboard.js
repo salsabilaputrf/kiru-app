@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { dashboardService } from '../services/dashboardService';
 import { message } from 'antd';
+import dayjs from 'dayjs';
 
 export const useDashboard = (user) => {
     const [loading, setLoading] = useState(true);
-    const [month, setMonth] = useState(new Date().toISOString().slice(0, 7));
+    const [month, setMonth] = useState(dayjs().format('YYYY-MM'));
     
     const userId = user?.id;
     const userRole = user?.role;
@@ -27,7 +28,7 @@ export const useDashboard = (user) => {
             const isCashier = userRole === 'kasir';
 
             const promises = [
-                dashboardService.getMonthlyStats(month),
+                isCashier ? Promise.resolve(null) : dashboardService.getMonthlyStats(month),
                 dashboardService.getTransactions({ 
                     isToday: isCashier
                 })

@@ -14,13 +14,8 @@ export function useTransaction() {
             const items = cart.map((item) => {
                 return {
                     product_id: item.product_id,
-                
-                    product_unit_id: item.product_unit_id || item.unit_id, 
-                    
-                    multiplier: item.multiplier,
+                    product_unit_id: item.product_unit_id || item.unit_id,
                     quantity: item.qty,
-                    
-                    unit_price: item.price,
                 };
             });
 

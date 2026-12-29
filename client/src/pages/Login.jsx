@@ -3,7 +3,6 @@ import { Form, Input, Button, Typography, Card, App as AntdApp } from 'antd';
 import { Link, useNavigate } from "react-router-dom";
 import AuthLayout from "@/components/layouts/AuthLayout"; // Menggunakan alias @
 import logoKiru from "@/assets/kiru_logo_only.svg";
-import api from "@/services/api";
 import { useAuth } from "@/hooks/useAuth";
 
 const { Text } = Typography;
