@@ -217,7 +217,7 @@ const formatRupiah = (value) => {
 								<StatCard 
 									loading={loading}
 									title="Total Penjualan" 
-									value={`Rp ${(stats.omzet / 1_000_000).toLocaleString('id-ID')} jt`}
+									value={formatRupiah(stats.omzet)}
 									subValue={formatMonth(month)}
 									color="indigo" 
 								/>

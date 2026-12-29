@@ -4,7 +4,17 @@ import {
     productsData, stocksData, transactionsData,
 } from './seedData.js';
 
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
+
+const DAY = 86_400_000;
+
+/** Geser per hari penuh agar transaksi terbaru jatuh pada hari ini (jam tetap). */
+function dateShifter(now) {
+    const jakartaDay = (ms) => Math.floor((ms + 7 * 3_600_000) / DAY);
+    const latest = Math.max(...transactionsData.map((t) => Date.parse(t.transaction_date)));
+    const offset = (jakartaDay(now.getTime()) - jakartaDay(latest)) * DAY;
+    return (iso) => new Date(Date.parse(iso) + offset).toISOString();
+}
 
 function indexBy(list, key, label) {
     const map = new Map(list.map((x) => [x[key], x]));
@@ -15,8 +25,9 @@ function indexBy(list, key, label) {
     };
 }
 
-export function createSeed() {
-    const createdAt = '2025-12-01T00:00:00Z';
+export function createSeed(now = new Date()) {
+    const shift = dateShifter(now);
+    const createdAt = shift('2025-12-01T00:00:00Z');
 
     const branches = branchesData.map((b, i) => ({ id: `b${i + 1}`, ...b }));
     const roles = rolesData.map((r, i) => ({ id: `r${i + 1}`, ...r }));
@@ -53,8 +64,8 @@ export function createSeed() {
         id: `t${i + 1}`,
         branchId: branch(t.branchName).id,
         userId: user(t.userName).id,
-        date: new Date(t.transaction_date).toISOString(),
-        voidedAt: t.status === 'void' ? new Date(t.cancelled_at).toISOString() : null,
+        date: shift(t.transaction_date),
+        voidedAt: t.status === 'void' ? shift(t.cancelled_at) : null,
         cancelReason: t.cancel_reason,
         items: t.items.map((item, j) => {
             const p = product(item.productName);
