@@ -77,6 +77,29 @@ export async function InsertProductUnitRepository(data, manager = null) {
     return await repo.save(unit);
 }
 
+export async function UpdateProductUnitRepository(data, manager = null) {
+    const repo = getUnitRepo(manager);
+    
+    await repo.update(data.unitId, {
+        product_id:     data.productId, 
+        unit_name:      data.unitName,
+        multiplier:     data.multiplier,
+        is_base_unit:   data.isBaseUnit,
+        purchase_price: data.purchasePrice,
+        selling_price:  data.sellingPrice
+    });
+
+    return await repo.findOneBy({ id: data.unitId });
+}
+
+export async function GetUnitsByProductIdRepository(productId, manager = null) {
+    const repo = getUnitRepo(manager);
+
+    return await repo.findBy({
+        product_id: productId
+    });
+}
+
 export async function DeleteUnitsByProductIdRepository(productId, manager = null) {
     return await getUnitRepo(manager).delete({ product_id: productId });
 }

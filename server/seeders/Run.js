@@ -20,6 +20,7 @@ import {
     usersData,
     categoriesData,
     productsData,
+    stocksData,
     transactionsData,
 } from './Data.js';
 
@@ -110,9 +111,16 @@ async function seedProducts(ds, branchMap) {
         catMap[c.name]  = entity;
     }
 
+    // Reverse lookup branchId -> branchName, so we can match stocksData rows
+    const branchIdToName = {};
+    for (const [name, entity] of Object.entries(branchMap)) {
+        branchIdToName[entity.id] = name;
+    }
+
     // Products + Units + Stock 
     const productUnitMap = {}; 
     let   createdProds   = 0;
+    let   createdStocks  = 0;
     const branchIds      = Object.values(branchMap).map(b => b.id);
 
     for (const pData of productsData) {
@@ -122,13 +130,15 @@ async function seedProducts(ds, branchMap) {
             product = await productRepo.save(
                 productRepo.create({
                     product_name: pData.name,
+                    is_active:    pData.is_active,
                     categories:   [catMap[pData.cat]],
                 })
             );
             createdProds++;
         }
 
-        // ProductUnits
+        // ProductUnits — purchase_price / selling_price / is_active come directly
+        // from Data.js (already computed there), never recomputed here.
         for (const u of pData.units) {
             const key         = `${pData.name}|${u.unit_name}`;
             let   unitEntity  = await unitRepo.findOneBy({
@@ -143,8 +153,9 @@ async function seedProducts(ds, branchMap) {
                         unit_name:      u.unit_name,
                         multiplier:     u.multiplier,
                         is_base_unit:   u.is_base_unit,
-                        purchase_price: pData.price * u.multiplier * 0.8,
-                        selling_price:  pData.price * u.multiplier,
+                        purchase_price: u.purchase_price,
+                        selling_price:  u.selling_price,
+                        is_active:      u.is_active,
                     })
                 );
             }
@@ -152,7 +163,8 @@ async function seedProducts(ds, branchMap) {
             productUnitMap[key] = unitEntity;
         }
 
-        // Stock per branch
+        // Stock per branch — uses the real distribution from stocksData
+        // (out-of-stock / low / normal / high), not a random number.
         for (const bId of branchIds) {
             const stockExists = await stockRepo.findOneBy({
                 branch_id:  bId,
@@ -160,19 +172,30 @@ async function seedProducts(ds, branchMap) {
             });
 
             if (!stockExists) {
+                const branchName = branchIdToName[bId];
+                const stockRow   = stocksData.find(
+                    s => s.branchName === branchName && s.productName === pData.name
+                );
+
+                if (!stockRow) {
+                    console.warn(`     Stock data tidak ditemukan untuk: ${pData.name} @ ${branchName}`);
+                    continue;
+                }
+
                 await stockRepo.save(
                     stockRepo.create({
                         branch_id:  bId,
                         product_id: product.id,
-                        quantity:   Math.floor(Math.random() * 91) + 10, 
+                        quantity:   stockRow.quantity,
                     })
                 );
+                createdStocks++;
             }
         }
     }
 
     console.log(`     ✔ ${createdProds} products created (${productsData.length - createdProds} already exist).`);
-    console.log(`     ✔ Stock seeded across ${branchIds.length} branches.`);
+    console.log(`     ✔ ${createdStocks} stock rows seeded across ${branchIds.length} branches.`);
     return productUnitMap; 
 }
 
@@ -217,18 +240,24 @@ async function seedTransactions(ds, branchMap, userMap, productUnitMap) {
                 product_id:      productId,
                 product_unit_id: unit.id,
                 quantity:        item.quantity,
-                unit_price:      unit.selling_price,
+                // Snapshot langsung dari Data.js, bukan dari harga unit saat ini,
+                // supaya konsisten dengan histori transaksi walau harga berubah nanti.
+                unit_price:      item.unit_price,
+                purchase_price:  item.purchase_price,
             });
         }
 
         if (!valid) { skipped++; continue; }
 
-        // Insert transaction
+        // Insert transaction (termasuk status void + alasan pembatalan, jika ada)
         const tx = await transRepo.save(
             transRepo.create({
                 branch_id:        branch.id,
                 user_id:          user.id,
                 transaction_date: new Date(txData.transaction_date),
+                status:           txData.status,
+                cancelled_at:     txData.cancelled_at ? new Date(txData.cancelled_at) : null,
+                cancel_reason:    txData.cancel_reason || null,
             })
         );
 
@@ -241,6 +270,7 @@ async function seedTransactions(ds, branchMap, userMap, productUnitMap) {
                     product_unit_id: ri.product_unit_id,
                     quantity:        ri.quantity,
                     unit_price:      ri.unit_price,
+                    purchase_price:  ri.purchase_price,
                 })
             );
         }

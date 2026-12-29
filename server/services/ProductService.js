@@ -151,6 +151,9 @@ export async function UpdateProductService(id, updateData) {
 
         await productDomain.UpdateProductDomain(id, { name: value.name }, queryRunner.manager);
 
+        const unitsData = await productDomain.GetUnitsByProductIdDomain(id, queryRunner.manager);
+        const unitIds = unitsData.map(u => u.id);
+
         await productDomain.DeleteUnitsByProductIdDomain(id, queryRunner.manager);
         for (const unit of value.units) {
             await productDomain.InsertProductUnitDomain({

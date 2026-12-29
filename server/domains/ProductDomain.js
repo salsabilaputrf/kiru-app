@@ -32,6 +32,14 @@ export async function InsertProductUnitDomain(data, manager) {
     return await productRepo.InsertProductUnitRepository(data, manager);
 }
 
+export async function UpdateProductUnitDomain(data, manager) {
+    return await productRepo.UpdateProductUnitRepository(data, manager);
+}
+
+export async function GetUnitsByProductIdDomain(productId, manager) {
+    return await productRepo.GetUnitsByProductIdRepository(productId, manager);
+}
+
 export async function DeleteUnitsByProductIdDomain(productId, manager) {
     return await productRepo.DeleteUnitsByProductIdRepository(productId, manager);
 }

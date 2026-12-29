@@ -1,6 +1,8 @@
 // src/services/api.js
 import axios from 'axios';
 
+const LOGIN_PATH = '/kiru-app/login';
+
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL,
     headers: {
@@ -15,5 +17,23 @@ api.interceptors.request.use((config) => {
     }
     return config;
 });
+
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        const isLoginRequest = error.config?.url?.includes('/auth/login');
+
+        if (error.response?.status === 401 && !isLoginRequest) {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('user_detail');
+
+            if (window.location.pathname !== LOGIN_PATH) {
+                window.location.href = LOGIN_PATH;
+            }
+        }
+
+        return Promise.reject(error);
+    }
+);
 
 export default api;
